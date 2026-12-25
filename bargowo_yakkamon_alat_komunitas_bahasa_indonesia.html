@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="id" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BargoWo Yakkamon — Alat Komunitas (ID)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            slatebg: '#090d16',
+            cardbg: '#0f1623',
+            cardhover: '#141d2e',
+            borderdark: '#1e293b',
+            accent: '#10b981',
+            accentgold: '#f59e0b',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #090d16;
+      color: #e2e8f0;
+    }
+    /* Custom scrollbar for dark mode */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #090d16;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+    .glass-panel {
+      background: rgba(15, 22, 35, 0.85);
+      backdrop-filter: blur(12px);
+    }
+    .faq-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.28s ease-out, opacity 0.25s ease;
+      opacity: 0;
+    }
+    .faq-item.open .faq-content {
+      max-height: 400px;
+      opacity: 1;
+    }
+    .faq-item.open .faq-chevron {
+      transform: rotate(180deg);
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-200 min-h-screen flex flex-col">
+
+  <!-- Toast Notifikasi Global (pengganti alert) -->
+  <div id="toast" class="fixed top-5 right-5 z-[100] hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-emerald-600 text-white text-sm font-medium shadow-2xl shadow-emerald-950/60 border border-emerald-400/30 transition-all duration-300">
+    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+    </svg>
+    <span id="toast-message">Berhasil!</span>
+  </div>
+
+  <!-- 1. HEADER / NAVIGASI ATAS -->
+  <header class="sticky top-0 z-40 glass-panel border-b border-borderdark">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <!-- Kiri: Tombol Menu Mobile + Logo -->
+      <div class="flex items-center gap-3">
+        <button id="mobile-menu-btn" aria-label="Buka menu samping" class="lg:hidden p-2 rounded-xl border border-borderdark bg-slate-900/70 text-slate-300 hover:text-white hover:border-slate-600 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <a href="#beranda" class="flex items-center gap-2.5 group">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-900/40 font-extrabold text-slate-950 text-base">
+            BY
+          </div>
+          <div class="leading-tight">
+            <div class="font-bold text-white tracking-tight text-base group-hover:text-emerald-300 transition">BargoWo Yakkamon</div>
+            <div class="text-[11px] text-slate-400 hidden sm:block">Alat Komunitas Web3</div>
+          </div>
+        </a>
+      </div>
+
+      <!-- Tengah: Navigasi Utama (Desktop) -->
+      <nav class="hidden md:flex items-center gap-1 text-sm font-medium">
+        <a href="#beranda" class="px-3 py-2 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 transition">Yakkamon</a>
+      </nav>
+
+      <!-- Kanan: Pemilih Bahasa & Tombol Masuk -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button id="lang-btn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 border border-borderdark text-xs font-semibold text-slate-200 hover:border-slate-600 transition">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span>ID</span>
+          <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+        <button id="signin-btn" class="px-3.5 sm:px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs sm:text-sm shadow-lg shadow-emerald-900/30 transition">
+          Masuk
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. BANNER INFORMASI ATAS -->
+  <div class="bg-gradient-to-r from-emerald-950/60 via-slate-900 to-amber-950/40 border-b border-borderdark">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-2.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs sm:text-sm">
+      <div class="flex items-center gap-2 text-slate-200">
+        <span class="inline-flex h-2 w-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+        <span>
+          <strong class="text-emerald-300 font-semibold">Akses awal sejak 30 November</strong>
+          <span class="text-slate-400 mx-1">·</span>
+          <span class="text-amber-300 font-semibold">$FLOWER</span>
+          <span class="text-slate-400 mx-1">—</span>
+          <span class="text-slate-300">Catatan terbaru dari tim: Belum ada berita untuk saat ini</span>
+        </span>
+      </div>
+      <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/25 text-amber-200 text-[11px] sm:text-xs shrink-0">
+        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+        <span>Ada yang tidak cocok dengan gim? Gim baru saja berubah: kami terus memperbarui info.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- LAYOUT UTAMA: SIDEBAR + KONTEN -->
+  <div class="max-w-[1440px] w-full mx-auto flex-1 flex relative">
+
+    <!-- Backdrop Sidebar Mobile -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-40 hidden lg:hidden"></div>
+
+    <!-- 3. SIDEBAR / NAVIGASI SAMPING -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 lg:top-16 left-0 z-50 lg:z-30 h-screen lg:h-[calc(100vh-4rem)] w-64 shrink-0 bg-slatebg lg:bg-transparent border-r border-borderdark overflow-y-auto transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out p-4">
+      <div class="flex items-center justify-between lg:hidden mb-4 pb-3 border-b border-borderdark">
+        <span class="font-bold text-white text-sm">Menu Yakkamon</span>
+        <button id="close-sidebar-btn" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Bagian "Gim" -->
+      <div class="mb-6">
+        <div class="px-3 mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">Gim</div>
+        <nav id="sidebar-gim-links" class="space-y-0.5 text-sm"></nav>
+      </div>
+
+      <!-- Bagian "Pelatih Anda" -->
+      <div>
+        <div class="px-3 mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">Pelatih Anda</div>
+        <nav class="space-y-0.5 text-sm">
+          <button onclick="openToolModal('kebun')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800/70 transition text-left">
+            <span class="flex items-center gap-2.5"><span>🌾</span> Kebun Saya</span>
+          </button>
+          <button onclick="showToast('Fitur Yakkamon Saya akan segera hadir!')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-slate-500 hover:bg-slate-800/40 transition text-left">
+            <span class="flex items-center gap-2.5"><span>🐾</span> Yakkamon Saya</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-slate-800 text-slate-400 font-medium">Segera</span>
+          </button>
+          <button onclick="showToast('Fitur Tim Saya akan segera hadir!')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-slate-500 hover:bg-slate-800/40 transition text-left">
+            <span class="flex items-center gap-2.5"><span>🛡️</span> Tim Saya</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-slate-800 text-slate-400 font-medium">Segera</span>
+          </button>
+        </nav>
+      </div>
+    </aside>
+
+    <!-- KONTEN UTAMA -->
+    <main class="flex-1 min-w-0 px-4 sm:px-6 lg:px-10 py-8 space-y-14">
+
+      <!-- 4. HERO SECTION -->
+      <section id="beranda" class="relative overflow-hidden rounded-3xl border border-borderdark bg-gradient-to-br from-cardbg via-slate-900 to-emerald-950/40 p-6 sm:p-10">
+        <!-- Efek cahaya latar -->
+        <div class="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-emerald-500/15 blur-3xl"></div>
+        <div class="pointer-events-none absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-amber-500/10 blur-3xl"></div>
+
+        <div class="relative z-10 max-w-3xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-xs font-semibold mb-4">
+            <span>Alat Komunitas · Jaringan Ronin</span>
+          </div>
+          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight leading-tight">
+            Yakkamon — <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 to-teal-400">Rencanakan, tangkap, dan menang</span>
+          </h1>
+          <p class="mt-4 text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl">
+            Alat komunitas BargoWo Yakkamon untuk Yakkamon: ekspansi, zona, gym, dan skill.
+          </p>
+
+          <!-- Tombol CTA -->
+          <div class="mt-7 flex flex-wrap items-center gap-3">
+            <a href="#akses-awal" class="px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm shadow-lg shadow-emerald-900/40 transition flex items-center gap-2">
+              <span>Mainkan Yakkamon</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
+            </a>
+            <a href="#faq" class="px-5 py-3 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 text-white border border-slate-700 font-semibold text-sm transition">
+              Pertanyaan yang sering diajukan
+            </a>
+          </div>
+        </div>
+
+        <!-- 4 Kartu Statistik Utama -->
+        <div class="relative z-10 mt-10 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="rounded-2xl bg-slate-950/60 border border-borderdark p-4 sm:p-5">
+            <div class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">22.000</div>
+            <div class="text-xs sm:text-sm text-emerald-300 font-medium mt-1">Genesis</div>
+          </div>
+          <div class="rounded-2xl bg-slate-950/60 border border-borderdark p-4 sm:p-5">
+            <div class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">375</div>
+            <div class="text-xs sm:text-sm text-amber-300 font-medium mt-1">Skill</div>
+          </div>
+          <div class="rounded-2xl bg-slate-950/60 border border-borderdark p-4 sm:p-5">
+            <div class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">7</div>
+            <div class="text-xs sm:text-sm text-sky-300 font-medium mt-1">Gym</div>
+          </div>
+          <div class="rounded-2xl bg-slate-950/60 border border-borderdark p-4 sm:p-5">
+            <div class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">22</div>
+            <div class="text-xs sm:text-sm text-purple-300 font-medium mt-1">Level Lahan</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. GRID "ALAT" (15 KARTU INTERAKTIF) -->
+      <section id="alat" class="space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <h2 class="text-2xl font-bold text-white tracking-tight">Alat</h2>
+            <p class="text-sm text-slate-400 mt-1">Klik salah satu kartu untuk melihat ringkasan, detail, atau pencarian cepat.</p>
+          </div>
+          <button onclick="openToolModal('skill')" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-cardbg border border-borderdark hover:border-emerald-500/40 text-xs font-medium text-emerald-300 transition flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+            </svg>
+            Cari Skill
+          </button>
+        </div>
+
+        <div id="tools-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- 6. PENGUMUMAN TIM & 7. TIMELINE AKSES AWAL -->
+      <section id="akses-awal" class="grid grid-cols-1 xl:grid-cols-5 gap-6">
+        <!-- Pengumuman Tim -->
+        <div class="xl:col-span-2 rounded-2xl bg-cardbg border border-borderdark p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center gap-2.5 mb-3">
+              <span class="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-500/25 flex items-center justify-center text-sky-300 text-lg">📢</span>
+              <h2 class="text-xl font-bold text-white">Pengumuman Tim</h2>
+            </div>
+            <div class="rounded-xl bg-slate-950/60 border border-borderdark p-4 mt-4 text-sm text-slate-300 leading-relaxed">
+              <p class="font-medium text-slate-200 mb-1">Tim menulis dalam Bahasa Inggris.</p>
+              <p class="text-slate-400">Belum ada berita untuk saat ini.</p>
+            </div>
+          </div>
+          <div class="mt-6 pt-4 border-t border-borderdark flex items-center justify-between text-xs text-slate-400">
+            <span>Diperbarui secara berkala</span>
+            <button onclick="openToolModal('berita')" class="text-emerald-300 hover:text-emerald-200 font-semibold">Lihat arsip →</button>
+          </div>
+        </div>
+
+        <!-- Timeline Akses Awal -->
+        <div class="xl:col-span-3 rounded-2xl bg-cardbg border border-borderdark p-6">
+          <div class="flex items-center justify-between gap-2 mb-6">
+            <div>
+              <h2 class="text-xl font-bold text-white">Akses Awal</h2>
+              <p class="text-xs text-slate-400 mt-0.5">Jadwal peluncuran bertahap Yakkamon (UTC)</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 text-xs font-semibold">
+              Aktif
+            </span>
+          </div>
+
+          <ol class="relative border-l border-slate-700/80 ml-3 space-y-5">
+            <li class="pl-6 relative">
+              <span class="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-emerald-500 ring-4 ring-emerald-500/20"></span>
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                <p class="text-sm font-semibold text-white">1. Gelombang 1: OG Club (top 1.000)</p>
+                <span class="text-xs font-mono text-emerald-300 bg-emerald-500/10 px-2 py-0.5 rounded-md w-fit">30 Nov</span>
+              </div>
+            </li>
+            <li class="pl-6 relative">
+              <span class="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-emerald-500 ring-4 ring-emerald-500/20"></span>
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                <p class="text-sm font-semibold text-white">2. Airdrop NFT Monster ke top 5.000</p>
+                <span class="text-xs font-mono text-emerald-300 bg-emerald-500/10 px-2 py-0.5 rounded-md w-fit">2 Des</span>
+              </div>
+            </li>
+            <li class="pl-6 relative">
+              <span class="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-emerald-500 ring-4 ring-emerald-500/20"></span>
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                <p class="text-sm font-semibold text-white">3. Gelombang 2: peringkat 1.001 mulai masuk</p>
+                <span class="text-xs font-mono text-emerald-300 bg-emerald-500/10 px-2 py-0.5 rounded-md w-fit">7 Des</span>
+              </div>
+            </li>
+            <li class="pl-6 relative">
+              <span class="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-emerald-500 ring-4 ring-emerald-500/20"></span>
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                <p class="text-sm font-semibold text-white">4. Seluruh Gelombang 2 masuk (hingga peringkat 5.000)</p>
+                <span class="text-xs font-mono text-emerald-300 bg-emerald-500/10 px-2 py-0.5 rounded-md w-fit">21 Des</span>
+              </div>
+            </li>
+            <li class="pl-6 relative">
+              <span class="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-slate-600 ring-4 ring-slate-700/40"></span>
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                <p class="text-sm font-semibold text-slate-300">5. Gelombang 3 dan 4</p>
+                <span class="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded-md w-fit">Belum ada tanggal: tim akan mengumumkannya</span>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- 8. TENTANG ALAT INI -->
+      <section class="rounded-2xl bg-gradient-to-r from-cardbg to-slate-900/90 border border-borderdark p-6 sm:p-8">
+        <h2 class="text-xl font-bold text-white mb-2">Tentang Alat Ini</h2>
+        <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-4xl">
+          Alat BargoWo Yakkamon untuk Yakkamon, gim baru dari tim Sunflower Land: tanggal penting, akses awal dalam beberapa gelombang, dan fitur yang akan kami hitung.
+        </p>
+      </section>
+
+      <!-- 9. ACCORDION PERTANYAAN YANG SERING DIAJUKAN (FAQ) -->
+      <section id="faq" class="space-y-4">
+        <div>
+          <h2 class="text-2xl font-bold text-white tracking-tight">Pertanyaan yang Sering Diajukan</h2>
+          <p class="text-sm text-slate-400 mt-1">Jawaban cepat seputar Yakkamon, token $FLOWER, akses awal, dan alat komunitas ini.</p>
+        </div>
+        <div id="faq-list" class="space-y-2.5"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- 10. FOOTER -->
+  <footer class="mt-16 border-t border-borderdark bg-slate-950/90">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-10 grid grid-cols-1 md:grid-cols-3 gap-8">
+      <!-- Brand -->
+      <div class="space-y-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center font-extrabold text-slate-950 text-xs">BY</div>
+          <span class="font-bold text-white text-base">BargoWo Yakkamon</span>
+        </div>
+        <p class="text-sm text-slate-400 leading-relaxed">
+          Alat untuk gim kripto dan trading.
+        </p>
+      </div>
+
+      <!-- Tautan -->
+      <div>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-3">Bagian</h3>
+        <div class="grid grid-cols-1 gap-2 text-sm text-slate-400">
+          <a href="#beranda" class="text-emerald-300 font-medium hover:text-emerald-200 transition">Yakkamon</a>
+        </div>
+      </div>
+
+      <!-- Dompet Donasi -->
+      <div>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-3">Dompet Donasi (Jaringan Base)</h3>
+        <button id="copy-wallet-btn" class="w-full text-left p-3.5 rounded-xl bg-cardbg border border-borderdark hover:border-emerald-500/40 transition group">
+          <div class="font-mono text-xs text-slate-200 break-all">0x3ce224744519A043d8ae88eF841BF88D7aCcac0F</div>
+          <div class="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-300 group-hover:text-emerald-200">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span id="copy-label">Ketuk untuk menyalin</span>
+          </div>
+        </button>
+      </div>
+    </div>
+
+    <div class="border-t border-borderdark/80 py-5 px-4 sm:px-6 text-center text-xs text-slate-500">
+      Hak cipta © 2026 BargoWo Yakkamon ·
+      <a href="#faq" class="hover:text-slate-300 mx-1">Privasi</a> ·
+      <a href="#faq" class="hover:text-slate-300 mx-1">Ketentuan</a> ·
+      <a href="#faq" class="hover:text-slate-300 mx-1">Cookie</a> ·
+      <a href="#faq" class="hover:text-slate-300 mx-1">FAQ</a>
+    </div>
+  </footer>
+
+  <!-- MODAL DETAIL ALAT -->
+  <div id="tool-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="relative w-full max-w-2xl rounded-2xl bg-cardbg border border-borderdark shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-borderdark bg-slate-900/60">
+        <div class="flex items-center gap-3">
+          <span id="modal-icon" class="text-2xl"></span>
+          <h3 id="modal-title" class="text-lg font-bold text-white"></h3>
+        </div>
+        <button id="close-modal-btn" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="modal-body" class="p-6 max-h-[70vh] overflow-y-auto text-sm text-slate-300 space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- BANNER COOKIE SEDERHANA -->
+  <div id="cookie-banner" class="fixed bottom-4 left-4 right-4 z-40 max-w-4xl mx-auto rounded-2xl glass-panel border border-borderdark p-4 shadow-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+    <div class="text-xs sm:text-sm text-slate-300">
+      <strong class="text-white block sm:inline">Apa yang disimpan di browser Anda —</strong>
+      Situs ini tidak menggunakan cookie pelacakan. Hanya preferensi tampilan dan bahasa lokal yang disimpan di perangkat Anda.
+    </div>
+    <button id="close-cookie-btn" class="shrink-0 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs transition">
+      Mengerti
+    </button>
+  </div>
+
+  <script>
+    // Data 15 Alat Komunitas Yakkamon
+    const TOOLS_DATA = [
+      {
+        id: 'panduan-pertarungan',
+        title: 'Panduan Pertarungan',
+        icon: '⚔️',
+        desc: 'Yakkamon mana yang dibawa ke setiap pertarungan, dan dalam urutan apa.',
+        detail: 'Susun formasi terbaik berdasarkan elemen lawan, peran (Tank, DPS, Support), dan urutan giliran skill agar kemenangan PvE dan Gym lebih konsisten.'
+      },
+      {
+        id: 'bangunan',
+        title: 'Bangunan',
+        icon: '🏗️',
+        desc: 'Ekspansi mana yang menghadirkan tiap bangunan, apa yang dibuat di sana, dan kapasitas penyimpanan.',
+        detail: 'Pantau daftar bangunan yang terbuka mulai dari ekspansi level 2 hingga 22, resep produksi, serta peningkatan batas penyimpanan sumber daya.'
+      },
+      {
+        id: 'build',
+        title: 'Build',
+        icon: '🧩',
+        desc: 'Skill mana yang dicari untuk setiap pekerjaan, dan apakah harus menyimpan Yakkamon Anda.',
+        detail: 'Rekomendasi kombinasi skill untuk farming, berburu, crafting, maupun pertarungan kompetitif agar Anda tahu kapan harus menyimpan atau melatih ulang.'
+      },
+      {
+        id: 'event',
+        title: 'Event',
+        icon: '🌋',
+        desc: 'Raid, event dunia, dan legendary yang tertidur, lengkap dengan angkanya.',
+        detail: 'Ringkasan jadwal raid global, kontribusi damage yang dibutuhkan, serta estimasi hadiah dari event dunia Yakkamon.'
+      },
+      {
+        id: 'ekspansi',
+        title: 'Ekspansi',
+        icon: '🗺️',
+        desc: 'Apa yang dibutuhkan tiap ekspansi lahan dari level 2 hingga 22, dan berapa lama waktunya.',
+        detail: 'Rincian material (kayu, bijih, bata), biaya koin, dan durasi pembangunan untuk membuka seluruh 22 level lahan.'
+      },
+      {
+        id: 'genesis',
+        title: 'Genesis',
+        icon: '💎',
+        desc: '22.000 Genesis: spesies, kelangkaan, peran, dan statistik.',
+        detail: 'Basis data lengkap koleksi 22.000 Yakkamon Genesis beserta distribusi kelangkaan, bonus statistik, dan potensi Shiny.'
+      },
+      {
+        id: 'gym',
+        title: 'Gym',
+        icon: '🏆',
+        desc: 'Gym di kebun Anda dan menara Safari, lantai demi lantai.',
+        detail: 'Informasi 7 Gym utama dan tantangan menara Safari lengkap dengan tipe musuh serta strategi tim untuk menembus tiap lantai.'
+      },
+      {
+        id: 'berita',
+        title: 'Berita',
+        icon: '📰',
+        desc: 'Pengumuman tim dalam satu tempat, lengkap dengan tanggalnya.',
+        detail: 'Saat ini belum ada berita terbaru dari tim. Semua pengumuman resmi (dalam Bahasa Inggris) akan dirangkum di sini.'
+      },
+      {
+        id: 'sumber-daya',
+        title: 'Sumber Daya & Crafting',
+        icon: '🪵',
+        desc: 'Sumber daya gim (kayu, bijih, dan bata) beserta kegunaannya.',
+        detail: 'Panduan pengumpulan kayu, bijih, dan bata serta alur crafting untuk mempercepat ekspansi kebun Anda.'
+      },
+      {
+        id: 'skill',
+        title: 'Skill',
+        icon: '✨',
+        desc: 'Setiap skill di dalam gim, mudah dicari.',
+        detail: 'Gunakan kolom pencarian di bawah untuk memfilter daftar contoh dari 375 skill Yakkamon.'
+      },
+      {
+        id: 'efek-status',
+        title: 'Efek Status',
+        icon: '🔥',
+        desc: 'Apa fungsi Burn, Echo, Shield, dan status lainnya, serta skill mana yang menerapkannya.',
+        detail: 'Penjelasan mekanisme Burn (damage per giliran), Echo (mengulang efek skill), Shield (penyerap damage), dan status pendukung lainnya.'
+      },
+      {
+        id: 'panduan-pelatih',
+        title: 'Panduan Pelatih',
+        icon: '🎓',
+        desc: 'Cara memulai kebun, mendapatkan XP pelatih, dan berapa yang masih dibutuhkan.',
+        detail: 'Langkah awal bagi pemain baru untuk menaikkan level pelatih, mengelola stamina, dan membuka fitur penting.'
+      },
+      {
+        id: 'bagan-tipe',
+        title: 'Bagan Tipe',
+        icon: '⚖️',
+        desc: 'Tipe mana yang kuat melawan siapa, dan tipe mana yang tahan.',
+        detail: 'Tabel keunggulan elemen untuk memaksimalkan damage super efektif dan mengurangi damage yang diterima tim Anda.'
+      },
+      {
+        id: 'tempat-menangkap',
+        title: 'Tempat Menangkap',
+        icon: '🌿',
+        desc: 'Yakkamon mana yang muncul di Clover Meadow, Bramble Fields, dan Mistmere Marsh.',
+        detail: 'Peta zona penangkapan awal: Clover Meadow (starter), Bramble Fields (menengah), dan Mistmere Marsh (lanjutan).'
+      },
+      {
+        id: 'yakkadex',
+        title: 'Yakkadex',
+        icon: '📖',
+        desc: 'Setiap spesies dengan tipe, peran, dan statistiknya.',
+        detail: 'Ensiklopedia spesies Yakkamon sedang dalam tahap finalisasi dan akan segera hadir dengan filter lengkap.',
+        comingSoon: true
+      }
+    ];
+
+    // Contoh data Skill untuk fitur pencarian sederhana di dalam modal
+    const SAMPLE_SKILLS = [
+      { name: 'Submerge', type: 'Air', effect: 'Menyelam satu giliran untuk menghindari serangan dan menyerang balik dengan bonus damage.' },
+      { name: 'Ember Burst', type: 'Api', effect: 'Memberikan damage Api dan peluang menerapkan efek Burn.' },
+      { name: 'Iron Shell', type: 'Batu', effect: 'Memberikan Shield berdasarkan persentase HP maksimum.' },
+      { name: 'Echo Pulse', type: 'Suara', effect: 'Memicu efek Echo yang mengulang skill berikutnya dengan kekuatan sebagian.' },
+      { name: 'Bramble Trap', type: 'Alam', effect: 'Mengurangi kecepatan lawan dan memberi damage bertahap.' },
+      { name: 'Spark Dash', type: 'Listrik', effect: 'Serangan cepat dengan prioritas giliran lebih tinggi.' }
+    ];
+
+    // Data FAQ
+    const FAQ_DATA = [
+      {
+        q: 'Apa itu Yakkamon?',
+        a: 'Gim baru dari tim Sunflower Land: kebun idle di mana Anda menangkap makhluk yang bekerja untuk Anda, dengan berburu, crafting, dan pertarungan di jaringan Ronin.'
+      },
+      {
+        q: 'Kapan Yakkamon diluncurkan?',
+        a: 'Akses awal dibuka 30 November 2026 pukul 00:00 UTC untuk top 1.000 Gelombang 1. Gelombang 2 peringkat 1.001–5.000 masuk bertahap 7–21 Desember. Gelombang 3 & 4 belum ada tanggal. Chapter 0 hadir setelah akses awal.'
+      },
+      {
+        q: 'Apakah Yakkamon memiliki token baru?',
+        a: 'Tidak. Menggunakan $FLOWER, token yang sama dengan Sunflower Land.'
+      },
+      {
+        q: 'Apakah saya harus bermain Sunflower Land untuk masuk?',
+        a: 'Tidak. Siapa saja bisa pra-registrasi hanya dengan email.'
+      },
+      {
+        q: 'Bagaimana cara mendapatkan akses awal?',
+        a: 'Dengan poin: finis di top 100.000 papan peringkat yang ditutup 27 November UTC.'
+      },
+      {
+        q: 'Apakah telur dari pendaftaran adalah NFT?',
+        a: 'Tidak. Itu item dalam gim yang muncul saat pertama kali masuk. NFT berasal dari airdrop poin dan free mint.'
+      },
+      {
+        q: 'Bisakah menghasilkan $FLOWER selama akses awal?',
+        a: 'Tidak. Anda dapat deposit $FLOWER untuk gems, koin, dan penawaran VIP, namun earning via bermain hadir nanti bersama PvP dan penarikan dibuka setelah akses awal selesai.'
+      },
+      {
+        q: 'Apakah progres akan direset selama akses awal?',
+        a: 'Hanya jika diperlukan: untuk exploit atau masalah keseimbangan parah. Setelah akses awal berakhir, opsi itu dihapus.'
+      },
+      {
+        q: 'Apakah shiny lebih baik?',
+        a: 'Ya. Selain warna, shiny bekerja seperti satu tingkat kelangkaan di atasnya: shiny common seperti rare, shiny rare seperti legendary. Peluang muncul kurang dari 0,01%.'
+      },
+      {
+        q: 'Apakah alat ini resmi?',
+        a: 'Tidak. Ini adalah alat komunitas buatan BargoWo Yakkamon, tidak berafiliasi dengan Yakkamon atau Sunflower Land.'
+      }
+    ];
+
+    // Render Sidebar "Gim"
+    const sidebarGim = document.getElementById('sidebar-gim-links');
+    const berandaLink = `<a href="#beranda" onclick="closeSidebar()" class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-emerald-500/15 text-emerald-300 font-medium border border-emerald-500/20"><span>🏠</span> Beranda</a>`;
+    sidebarGim.innerHTML = berandaLink + TOOLS_DATA.map(tool => `
+      <button onclick="openToolModal('${tool.id}'); closeSidebar();" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800/70 transition text-left">
+        <span class="flex items-center gap-2.5 truncate"><span>${tool.icon}</span><span class="truncate">${tool.title}</span></span>
+        ${tool.comingSoon ? '<span class="text-[10px] px-1.5 py-0.5 rounded-md bg-slate-800 text-slate-400 shrink-0">Segera hadir</span>' : ''}
+      </button>
+    `).join('');
+
+    // Render 15 Kartu Grid Alat
+    const toolsGrid = document.getElementById('tools-grid');
+    toolsGrid.innerHTML = TOOLS_DATA.map(tool => `
+      <button onclick="openToolModal('${tool.id}')" class="group text-left rounded-2xl bg-cardbg border border-borderdark hover:border-emerald-500/40 hover:bg-cardhover p-5 transition duration-200 flex flex-col justify-between gap-3">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="w-10 h-10 rounded-xl bg-slate-900 border border-borderdark flex items-center justify-center text-xl group-hover:scale-105 transition">${tool.icon}</span>
+            ${tool.comingSoon ? '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/20">Segera hadir</span>' : '<span class="text-xs text-slate-500 group-hover:text-emerald-300 transition">Buka →</span>'}
+          </div>
+          <h3 class="font-bold text-white text-base group-hover:text-emerald-200 transition">${tool.title}</h3>
+          <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">${tool.desc}</p>
+        </div>
+      </button>
+    `).join('');
+
+    // Render FAQ Accordion
+    const faqList = document.getElementById('faq-list');
+    faqList.innerHTML = FAQ_DATA.map((item, idx) => `
+      <div class="faq-item rounded-2xl bg-cardbg border border-borderdark overflow-hidden">
+        <button type="button" class="w-full px-5 py-4 flex items-center justify-between gap-4 text-left hover:bg-cardhover transition" onclick="toggleFaq(this)">
+          <span class="font-semibold text-white text-sm sm:text-base">${item.q}</span>
+          <svg class="faq-chevron w-5 h-5 text-slate-400 shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+        <div class="faq-content px-5">
+          <p class="pb-4 text-sm text-slate-300 leading-relaxed border-t border-borderdark/60 pt-3">${item.a}</p>
+        </div>
+      </div>
+    `).join('');
+
+    function toggleFaq(btn) {
+      const item = btn.closest('.faq-item');
+      item.classList.toggle('open');
+    }
+
+    // Modal Logika
+    const modal = document.getElementById('tool-modal');
+    const modalTitle = document.getElementById('modal-title');
+    const modalIcon = document.getElementById('modal-icon');
+    const modalBody = document.getElementById('modal-body');
+
+    function openToolModal(id) {
+      if (id === 'kebun') {
+        modalIcon.textContent = '🌾';
+        modalTitle.textContent = 'Kebun Saya';
+        modalBody.innerHTML = `
+          <p>Hubungkan akun atau masuk untuk melacak progres ekspansi kebun, kapasitas penyimpanan, dan hasil crafting Anda.</p>
+          <div class="p-4 rounded-xl bg-slate-950/60 border border-borderdark text-xs text-slate-400">
+            Status: <span class="text-emerald-300 font-semibold">Mode Pratinjau Komunitas</span>
+          </div>
+        `;
+        showModal();
+        return;
+      }
+
+      const tool = TOOLS_DATA.find(t => t.id === id);
+      if (!tool) return;
+
+      modalIcon.textContent = tool.icon;
+      modalTitle.textContent = tool.title;
+
+      if (tool.id === 'skill') {
+        modalBody.innerHTML = `
+          <p>${tool.detail}</p>
+          <div class="relative">
+            <input id="skill-search-input" type="text" placeholder="Cari skill (mis. Submerge, Burn, Shield)..." oninput="filterSkills(this.value)"
+              class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-borderdark text-white placeholder-slate-500 text-sm focus:outline-none focus:border-emerald-500 transition" />
+          </div>
+          <div id="skill-results" class="space-y-2.5"></div>
+        `;
+        filterSkills('');
+      } else {
+        modalBody.innerHTML = `
+          <p class="text-slate-200 font-medium">${tool.desc}</p>
+          <p>${tool.detail}</p>
+          <div class="p-4 rounded-xl bg-slate-950/70 border border-borderdark flex items-center justify-between text-xs">
+            <span class="text-slate-400">Data terus diperbarui mengikuti perubahan gim.</span>
+            <span class="text-emerald-300 font-semibold">${tool.comingSoon ? 'Segera Hadir' : 'Tersedia'}</span>
+          </div>
+        `;
+      }
+      showModal();
+    }
+
+    function filterSkills(query) {
+      const container = document.getElementById('skill-results');
+      if (!container) return;
+      const q = query.trim().toLowerCase();
+      const matches = SAMPLE_SKILLS.filter(s =>
+        s.name.toLowerCase().includes(q) ||
+        s.type.toLowerCase().includes(q) ||
+        s.effect.toLowerCase().includes(q)
+      );
+      if (matches.length === 0) {
+        container.innerHTML = `<div class="p-4 rounded-xl bg-slate-950/60 border border-borderdark text-center text-slate-400 text-xs">Skill tidak ditemukan untuk "${query}".</div>`;
+        return;
+      }
+      container.innerHTML = matches.map(s => `
+        <div class="p-3.5 rounded-xl bg-slate-950/70 border border-borderdark hover:border-emerald-500/30 transition">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-bold text-white">${s.name}</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300">${s.type}</span>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed">${s.effect}</p>
+        </div>
+      `).join('');
+    }
+
+    function showModal() {
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('close-modal-btn').addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    // Sidebar Mobile
+    const sidebar = document.getElementById('sidebar');
+    const backdrop = document.getElementById('sidebar-backdrop');
+    function openSidebar() {
+      sidebar.classList.remove('-translate-x-full');
+      backdrop.classList.remove('hidden');
+    }
+    function closeSidebar() {
+      sidebar.classList.add('-translate-x-full');
+      backdrop.classList.add('hidden');
+    }
+    document.getElementById('mobile-menu-btn').addEventListener('click', openSidebar);
+    document.getElementById('close-sidebar-btn').addEventListener('click', closeSidebar);
+    backdrop.addEventListener('click', closeSidebar);
+
+    // Toast Helper
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2600);
+    }
+
+    // Salin Alamat Dompet Donasi (menggunakan execCommand untuk kompatibilitas iframe)
+    document.getElementById('copy-wallet-btn').addEventListener('click', () => {
+      const wallet = '0x3ce224744519A043d8ae88eF841BF88D7aCcac0F';
+      const tempInput = document.createElement('textarea');
+      tempInput.value = wallet;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        document.getElementById('copy-label').textContent = 'Alamat tersalin!';
+        showToast('Alamat dompet donasi berhasil disalin');
+        setTimeout(() => {
+          document.getElementById('copy-label').textContent = 'Ketuk untuk menyalin';
+        }, 2500);
+      } catch (err) {
+        showToast('Gagal menyalin alamat');
+      }
+      document.body.removeChild(tempInput);
+    });
+
+    // Tombol Masuk & Bahasa
+    document.getElementById('signin-btn').addEventListener('click', () => {
+      showToast('Fitur masuk pelatih sedang dalam mode pratinjau.');
+    });
+    document.getElementById('lang-btn').addEventListener('click', () => {
+      showToast('Bahasa saat ini: Bahasa Indonesia (ID)');
+    });
+
+    // Tutup Banner Cookie
+    document.getElementById('close-cookie-btn').addEventListener('click', () => {
+      document.getElementById('cookie-banner').classList.add('hidden');
+    });
+  </script>
+</body>
+</html>
